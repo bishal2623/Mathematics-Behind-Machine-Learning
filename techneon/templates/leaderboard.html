@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard — Techneon</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060f;--card:#0c1120;--border:#162040;--cyan:#00eeff;--green:#00ff88;--orange:#ff6b35;--purple:#9d4edd;--text:#dde6f0;--muted:#506080;--gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,238,255,.025)1px,transparent 1px),linear-gradient(90deg,rgba(0,238,255,.025)1px,transparent 1px);background-size:55px 55px;pointer-events:none;z-index:0;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.5rem;background:rgba(4,6,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--cyan);letter-spacing:.12em;text-decoration:none;}
+.nav-links{display:flex;gap:1.5rem;align-items:center;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;font-family:'Space Mono',monospace;transition:color .2s;}
+.nav-links a:hover{color:var(--cyan);}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:6.5rem 2rem 4rem;}
+.hdr{text-align:center;margin-bottom:2.5rem;}
+.badge{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:var(--gold);margin-bottom:.9rem;display:block;}
+h1{font-size:clamp(1.9rem,4vw,3rem);font-weight:800;margin-bottom:.6rem;}
+h1 span{color:var(--gold);}
+.sub{color:var(--muted);font-size:.9rem;}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:.4rem;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.2rem;margin-bottom:2.5rem;flex-wrap:wrap;}
+.pod{display:flex;flex-direction:column;align-items:center;gap:.5rem;}
+.pod-spacer{height:0;}
+.pod.first .pod-spacer{height:36px;}
+.pod.second .pod-spacer{height:18px;}
+.pod-card{background:var(--card);border:2px solid var(--border);border-radius:.9rem;padding:1.3rem 1.5rem;text-align:center;min-width:170px;transition:transform .3s;}
+.pod-card:hover{transform:translateY(-4px);}
+.pod.first .pod-card{border-color:rgba(255,215,0,.5);background:linear-gradient(135deg,rgba(255,215,0,.06),rgba(255,215,0,.02));}
+.pod.second .pod-card{border-color:rgba(192,192,192,.35);}
+.pod.third .pod-card{border-color:rgba(205,127,50,.35);}
+.pod-medal{font-size:1.6rem;margin-bottom:.35rem;}
+.pod-name{font-weight:700;font-size:.95rem;margin-bottom:.25rem;}
+.pod-score{font-family:'Space Mono',monospace;font-size:1.35rem;font-weight:700;margin-bottom:.15rem;}
+.pod.first .pod-score{color:var(--gold);}
+.pod.second .pod-score{color:var(--silver);}
+.pod.third .pod-score{color:var(--bronze);}
+.pod-time{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.8rem;}
+.count-lbl{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.08em;}
+.refresh-btn{font-family:'Space Mono',monospace;font-size:.68rem;padding:.42rem .95rem;border:1px solid var(--border);color:var(--muted);background:transparent;border-radius:.3rem;cursor:pointer;transition:all .2s;letter-spacing:.05em;}
+.refresh-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.table{background:var(--card);border:1px solid var(--border);border-radius:.9rem;overflow:hidden;}
+.thead{display:grid;grid-template-columns:52px 1fr 110px 95px 100px;gap:.8rem;padding:.9rem 1.4rem;border-bottom:1px solid var(--border);font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
+.trow{display:grid;grid-template-columns:52px 1fr 110px 95px 100px;gap:.8rem;padding:1rem 1.4rem;border-bottom:1px solid var(--border);align-items:center;transition:background .2s;}
+.trow:last-child{border-bottom:none;}
+.trow:hover{background:rgba(255,255,255,.018);}
+.trow.r1{background:rgba(255,215,0,.03);}
+.trow.r2{background:rgba(192,192,192,.02);}
+.trow.r3{background:rgba(205,127,50,.02);}
+.rank{font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;text-align:center;}
+.rank.g{color:var(--gold);} .rank.s{color:var(--silver);} .rank.b{color:var(--bronze);} .rank.n{color:var(--muted);}
+.pname{font-weight:600;font-size:.9rem;}
+.pdate{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:.15rem;}
+.scell{font-family:'Space Mono',monospace;font-size:.86rem;font-weight:700;}
+.tcell{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--muted);}
+.pcell{display:flex;align-items:center;gap:.5rem;}
+.pbar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pfill{height:100%;border-radius:3px;}
+.ppct{font-family:'Space Mono',monospace;font-size:.65rem;min-width:36px;}
+.empty{text-align:center;padding:3.5rem 2rem;color:var(--muted);}
+.empty .big{font-size:2.8rem;margin-bottom:.8rem;}
+.actbtns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;}
+.actbtns a{font-family:'Space Mono',monospace;font-size:.73rem;padding:.65rem 1.5rem;border-radius:.4rem;text-decoration:none;letter-spacing:.06em;transition:all .2s;border:1px solid;}
+@media(max-width:620px){.thead,.trow{grid-template-columns:40px 1fr 80px 70px;}  .thead>*:nth-child(5),.trow>*:nth-child(5){display:none;}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">⬡ TECHNEON</a>
+  <div class="nav-links">
+    <a href="/">Math</a>
+    <a href="/quiz">Take Quiz</a>
+    <a href="/analytics">Analytics</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="hdr">
+    <span class="badge">🏆 TECHNEON 2025</span>
+    <h1>Leader<span>board</span></h1>
+    <p class="sub"><span class="live-dot"></span>Live rankings · auto-refreshes every 15 seconds</p>
+  </div>
+  <div id="podium" class="podium" style="display:none;"></div>
+  <div class="ctrl-row">
+    <span class="count-lbl" id="countLbl">Loading...</span>
+    <button class="refresh-btn" onclick="load()">↺ Refresh</button>
+  </div>
+  <div class="table">
+    <div class="thead">
+      <div style="text-align:center;">Rank</div>
+      <div>Player</div>
+      <div>Score</div>
+      <div>Time</div>
+      <div>Progress</div>
+    </div>
+    <div id="tbody"></div>
+  </div>
+  <div class="actbtns">
+    <a href="/quiz" style="color:var(--cyan);border-color:var(--cyan);background:rgba(0,238,255,.07);">Take the Quiz →</a>
+    <a href="/analytics" style="color:var(--green);border-color:var(--green);background:rgba(0,255,136,.07);">Analytics</a>
+    <a href="/" style="color:var(--muted);border-color:var(--border);">← Math Explainer</a>
+  </div>
+</div>
+<script>
+function esc(t){return t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function load(){
+  const r=await fetch('/api/leaderboard');
+  const data=await r.json();
+  document.getElementById('countLbl').textContent=data.length+' player'+(data.length!==1?'s':'')+' on the board';
+  const pd=document.getElementById('podium');
+  if(data.length>0){
+    pd.style.display='flex'; pd.innerHTML='';
+    const show=Math.min(3,data.length);
+    const medals=['🥇','🥈','🥉'],cls=['first','second','third'];
+    const order=show===1?[0]:show===2?[1,0]:[1,0,2];
+    order.forEach(i=>{
+      if(i>=data.length)return;
+      const p=data[i];
+      const m=String(Math.floor(p.time_sec/60)).padStart(2,'0'),s=String(p.time_sec%60).padStart(2,'0');
+      const d=document.createElement('div');d.className='pod '+cls[i];
+      d.innerHTML=`<div class="pod-spacer"></div><div class="pod-card"><div class="pod-medal">${medals[i]}</div><div class="pod-name">${esc(p.name)}</div><div class="pod-score">${p.score}/${p.total}</div><div class="pod-time">⏱ ${m}:${s} &nbsp;·&nbsp; ${p.percent}%</div></div>`;
+      pd.appendChild(d);
+    });
+  } else pd.style.display='none';
+
+  const tb=document.getElementById('tbody');
+  if(data.length===0){tb.innerHTML='<div class="empty"><div class="big">🎯</div><p>No scores yet!<br>Be the first to take the quiz and claim #1.</p></div>';return;}
+  tb.innerHTML='';
+  const pctCols=['#ffd700','#c0c0c0','#cd7f32'];
+  data.forEach((p,i)=>{
+    const col=i<3?pctCols[i]:p.percent>=70?'var(--green)':p.percent>=50?'var(--cyan)':'var(--muted)';
+    const rankCls=i===0?'g':i===1?'s':i===2?'b':'n';
+    const icon=i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+p.rank;
+    const m=String(Math.floor(p.time_sec/60)).padStart(2,'0'),s=String(p.time_sec%60).padStart(2,'0');
+    const row=document.createElement('div');
+    row.className='trow'+(i<3?' r'+(i+1):'');
+    row.innerHTML=`<div class="rank ${rankCls}">${icon}</div><div><div class="pname">${esc(p.name)}</div><div class="pdate">${p.date||''}</div></div><div class="scell" style="color:${col}">${p.score}/${p.total}</div><div class="tcell">${m}:${s}</div><div class="pcell"><div class="pbar"><div class="pfill" style="width:${p.percent}%;background:${col};"></div></div><span class="ppct" style="color:${col};">${p.percent}%</span></div>`;
+    tb.appendChild(row);
+  });
+}
+load();setInterval(load,15000);
+</script>
+</body>
+</html>

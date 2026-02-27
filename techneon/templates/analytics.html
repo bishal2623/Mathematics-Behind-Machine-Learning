@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics — Techneon</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--bg:#04060f;--card:#0c1120;--border:#162040;--cyan:#00eeff;--green:#00ff88;--orange:#ff6b35;--purple:#9d4edd;--text:#dde6f0;--muted:#506080;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,238,255,.025)1px,transparent 1px),linear-gradient(90deg,rgba(0,238,255,.025)1px,transparent 1px);background-size:55px 55px;pointer-events:none;z-index:0;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.5rem;background:rgba(4,6,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--cyan);letter-spacing:.12em;text-decoration:none;}
+.nav-links{display:flex;gap:1.5rem;align-items:center;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;font-family:'Space Mono',monospace;transition:color .2s;}
+.nav-links a:hover{color:var(--cyan);}
+.page{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:6.5rem 2rem 4rem;}
+.hdr{margin-bottom:3rem;}
+.badge{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:var(--cyan);margin-bottom:.8rem;display:block;}
+h1{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;margin-bottom:.6rem;}
+h1 span{color:var(--green);}
+.sub{color:var(--muted);font-size:.92rem;line-height:1.7;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+@media(max-width:700px){.g4{grid-template-columns:1fr 1fr;}.g2{grid-template-columns:1fr;}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:.85rem;padding:1.5rem;text-align:center;}
+.stat-val{font-family:'Space Mono',monospace;font-size:2rem;font-weight:700;margin-bottom:.3rem;}
+.stat-lbl{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.7rem;}
+.chart-card h3{font-family:'Space Mono',monospace;font-size:.75rem;letter-spacing:.12em;color:var(--cyan);text-transform:uppercase;margin-bottom:1.3rem;}
+.topic-list{display:flex;flex-direction:column;gap:1rem;margin-top:.5rem;}
+.topic-row{display:flex;flex-direction:column;gap:.4rem;}
+.topic-hdr{display:flex;justify-content:space-between;font-size:.82rem;}
+.topic-name{font-weight:600;}
+.topic-qs{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);}
+.tbar-wrap{display:flex;gap:.4rem;}
+.tbar-seg{height:8px;border-radius:4px;flex:1;}
+.seg-e{background:var(--green);opacity:.85;}
+.seg-m{background:var(--cyan);opacity:.85;}
+.seg-h{background:var(--orange);opacity:.85;}
+.tlegend{display:flex;gap:1.2rem;margin-top:.4rem;flex-wrap:wrap;}
+.tleg-item{display:flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--muted);}
+.tleg-dot{width:8px;height:8px;border-radius:2px;}
+.empty{text-align:center;padding:3rem;color:var(--muted);}
+.empty .big{font-size:2.5rem;margin-bottom:.8rem;}
+.score-dist-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.5rem;}
+.sdcard{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:.6rem;padding:1rem;text-align:center;}
+.sdnum{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700;margin-bottom:.2rem;}
+.sdlbl{font-size:.7rem;color:var(--muted);}
+.refresh-btn{font-family:'Space Mono',monospace;font-size:.7rem;padding:.45rem 1rem;border:1px solid var(--border);color:var(--muted);background:transparent;border-radius:.35rem;cursor:pointer;transition:all .2s;letter-spacing:.05em;margin-left:auto;display:block;margin-bottom:1.5rem;}
+.refresh-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">⬡ TECHNEON</a>
+  <div class="nav-links">
+    <a href="/">Math</a>
+    <a href="/quiz">Quiz</a>
+    <a href="/leaderboard">Leaderboard</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="hdr">
+    <span class="badge">⬡ QUIZ ANALYTICS</span>
+    <h1>Live <span>Performance</span> Dashboard</h1>
+    <p class="sub">See which math topics participants struggle with most — updated in real time.</p>
+  </div>
+
+  <button class="refresh-btn" onclick="load()">↺ Refresh Data</button>
+
+  <div class="g4" id="statsGrid">
+    <div class="stat-card"><div class="stat-val" style="color:var(--cyan);">—</div><div class="stat-lbl">Total Attempts</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green);">—</div><div class="stat-lbl">Avg Score %</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--orange);">—</div><div class="stat-lbl">Avg Time</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--purple);">—</div><div class="stat-lbl">Total Questions</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="chart-card">
+      <h3>Score Distribution</h3>
+      <div id="distContent"><div class="empty"><div class="big">📊</div><p>No quiz attempts yet.<br>Take the quiz to see data!</p></div></div>
+    </div>
+    <div class="chart-card">
+      <h3>Questions Per Topic</h3>
+      <canvas id="topicChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Topic Breakdown — Question Difficulty Split</h3>
+    <div class="tlegend" style="margin-bottom:1rem;">
+      <div class="tleg-item"><div class="tleg-dot seg-e"></div>Easy</div>
+      <div class="tleg-item"><div class="tleg-dot seg-m"></div>Medium</div>
+      <div class="tleg-item"><div class="tleg-dot seg-h"></div>Hard</div>
+    </div>
+    <div class="topic-list" id="topicList"></div>
+  </div>
+</div>
+
+<script>
+let topicChartInst=null;
+async function load(){
+  const r=await fetch('/api/analytics');
+  const d=await r.json();
+
+  // stat cards
+  const cards=document.getElementById('statsGrid').children;
+  cards[0].querySelector('.stat-val').textContent=d.total_attempts;
+  cards[1].querySelector('.stat-val').textContent=d.avg_score+'%';
+  const m=Math.floor(d.avg_time/60),s=String(d.avg_time%60).padStart(2,'0');
+  cards[2].querySelector('.stat-val').textContent=m+':'+s;
+  cards[3].querySelector('.stat-val').textContent=d.question_count;
+
+  // score distribution
+  const dist=d.score_distribution;
+  const total=d.total_attempts;
+  const dc=document.getElementById('distContent');
+  if(total===0){
+    dc.innerHTML='<div class="empty"><div class="big">📊</div><p>No quiz attempts yet.<br>Be the first to take the quiz!</p></div>';
+  } else {
+    dc.innerHTML=`<div class="score-dist-grid">
+      <div class="sdcard"><div class="sdnum" style="color:var(--green);">${dist.excellent}</div><div class="sdlbl">🏆 Excellent (90%+)</div></div>
+      <div class="sdcard"><div class="sdnum" style="color:var(--cyan);">${dist.good}</div><div class="sdlbl">✅ Good (70-89%)</div></div>
+      <div class="sdcard"><div class="sdnum" style="color:var(--orange);">${dist.average}</div><div class="sdlbl">📐 Average (50-69%)</div></div>
+      <div class="sdcard"><div class="sdnum" style="color:var(--muted);">${dist.needs_work}</div><div class="sdlbl">📚 Needs Work (&lt;50%)</div></div>
+    </div>`;
+  }
+
+  // topic pie chart
+  const topics=d.topics;
+  const labels=topics.map(t=>t.topic);
+  const vals=topics.map(t=>t.total);
+  const colors=['#00eeff','#00ff88','#ff6b35','#9d4edd','#ffd700'];
+  if(topicChartInst){topicChartInst.destroy();}
+  topicChartInst=new Chart(document.getElementById('topicChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels,datasets:[{data:vals,backgroundColor:colors.map(c=>c+'cc'),borderColor:colors,borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Space Mono',size:11},padding:16}},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+ctx.parsed+' questions'}}}}
+  });
+
+  // topic bars
+  const tl=document.getElementById('topicList');
+  tl.innerHTML='';
+  topics.forEach(t=>{
+    const total2=t.easy+t.medium+t.hard||1;
+    const ep=Math.round(t.easy/total2*100),mp=Math.round(t.medium/total2*100),hp=Math.round(t.hard/total2*100);
+    const div=document.createElement('div');
+    div.className='topic-row';
+    div.innerHTML=`
+      <div class="topic-hdr">
+        <span class="topic-name">${t.topic}</span>
+        <span class="topic-qs">${t.total} questions · ${t.easy}E / ${t.medium}M / ${t.hard}H</span>
+      </div>
+      <div class="tbar-wrap">
+        ${t.easy?`<div class="tbar-seg seg-e" style="flex:${t.easy}" title="Easy: ${t.easy}"></div>`:''}
+        ${t.medium?`<div class="tbar-seg seg-m" style="flex:${t.medium}" title="Medium: ${t.medium}"></div>`:''}
+        ${t.hard?`<div class="tbar-seg seg-h" style="flex:${t.hard}" title="Hard: ${t.hard}"></div>`:''}
+      </div>`;
+    tl.appendChild(div);
+  });
+}
+load();
+setInterval(load,20000);
+</script>
+</body>
+</html>

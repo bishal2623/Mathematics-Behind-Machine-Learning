@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Math Quiz — Techneon</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060f;--card:#0c1120;--border:#162040;--cyan:#00eeff;--green:#00ff88;--orange:#ff6b35;--purple:#9d4edd;--text:#dde6f0;--muted:#506080;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,238,255,.025)1px,transparent 1px),linear-gradient(90deg,rgba(0,238,255,.025)1px,transparent 1px);background-size:55px 55px;pointer-events:none;z-index:0;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.5rem;background:rgba(4,6,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--cyan);letter-spacing:.12em;text-decoration:none;}
+.nav-links{display:flex;gap:1.5rem;align-items:center;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;font-family:'Space Mono',monospace;transition:color .2s;}
+.nav-links a:hover{color:var(--cyan);}
+.page{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:6.5rem 2rem 4rem;}
+#nameScreen{text-align:center;padding:2rem 0;}
+.sbadge{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:var(--cyan);margin-bottom:1.2rem;display:block;}
+#nameScreen h1{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:800;margin-bottom:.7rem;}
+#nameScreen h1 span{color:var(--cyan);}
+#nameScreen p{color:var(--muted);font-size:.9rem;line-height:1.7;margin-bottom:2rem;}
+.name-input{width:100%;max-width:360px;padding:.95rem 1.3rem;background:#0c1120;border:1px solid var(--border);border-radius:.6rem;color:var(--text);font-family:'Syne',sans-serif;font-size:1rem;outline:none;transition:border-color .2s;text-align:center;display:block;margin:0 auto 2rem;}
+.name-input:focus{border-color:var(--cyan);}
+.dlabel{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.15em;color:var(--muted);margin-bottom:1rem;text-transform:uppercase;}
+.dcards{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;}
+.dcard{border:2px solid var(--border);border-radius:.9rem;padding:1.3rem 1.6rem;cursor:pointer;transition:all .25s;min-width:145px;text-align:center;background:rgba(0,0,0,.25);}
+.dcard:hover{transform:translateY(-3px);}
+.dcard.sel-easy{border-color:var(--green);background:rgba(0,255,136,.07);}
+.dcard.sel-medium{border-color:var(--cyan);background:rgba(0,238,255,.07);}
+.dcard.sel-hard{border-color:var(--orange);background:rgba(255,107,53,.07);}
+.dicon{font-size:1.7rem;margin-bottom:.4rem;}
+.dname{font-weight:700;font-size:.92rem;margin-bottom:.25rem;}
+.ddesc{font-size:.71rem;color:var(--muted);line-height:1.5;}
+.dqs{font-family:'Space Mono',monospace;font-size:.67rem;margin-top:.45rem;}
+.start-btn{font-family:'Space Mono',monospace;font-size:.82rem;padding:.82rem 2.4rem;background:var(--cyan);color:#000;font-weight:700;border:none;border-radius:.45rem;cursor:pointer;letter-spacing:.07em;transition:all .25s;}
+.start-btn:hover{background:#00ccdd;transform:translateY(-2px);}
+.quiz-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;gap:1rem;flex-wrap:wrap;}
+.pwrap{flex:1;min-width:180px;}
+.ptop{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:.45rem;}
+.pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pfill{height:100%;background:linear-gradient(to right,var(--cyan),var(--green));border-radius:3px;transition:width .4s ease;}
+.timer{font-family:'Space Mono',monospace;font-size:1.1rem;color:var(--cyan);background:rgba(0,238,255,.07);border:1px solid rgba(0,238,255,.2);border-radius:.5rem;padding:.42rem .9rem;letter-spacing:.1em;transition:all .3s;}
+.timer.warn{color:var(--orange);border-color:rgba(255,107,53,.4);background:rgba(255,107,53,.07);}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:2rem;}
+.qmeta{display:flex;align-items:center;gap:.65rem;margin-bottom:.85rem;flex-wrap:wrap;}
+.ttag{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.15em;color:var(--purple);text-transform:uppercase;background:rgba(157,78,221,.1);border:1px solid rgba(157,78,221,.22);padding:.25rem .65rem;border-radius:.3rem;}
+.dtag{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;padding:.25rem .65rem;border-radius:.3rem;}
+.dtag.Easy{color:var(--green);background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);}
+.dtag.Medium{color:var(--cyan);background:rgba(0,238,255,.08);border:1px solid rgba(0,238,255,.2);}
+.dtag.Hard{color:var(--orange);background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.2);}
+.qtext{font-size:1.03rem;font-weight:600;line-height:1.6;margin-bottom:1.5rem;}
+.opts{display:flex;flex-direction:column;gap:.65rem;}
+.opt{display:flex;align-items:flex-start;gap:.8rem;padding:.9rem 1.1rem;background:rgba(0,0,0,.28);border:1px solid var(--border);border-radius:.55rem;cursor:pointer;transition:all .2s;}
+.opt:hover:not(.locked){border-color:var(--cyan);background:rgba(0,238,255,.05);}
+.opt.selected{border-color:var(--cyan);background:rgba(0,238,255,.09);}
+.opt.correct{border-color:var(--green)!important;background:rgba(0,255,136,.08)!important;}
+.opt.wrong{border-color:var(--orange)!important;background:rgba(255,107,53,.08)!important;}
+.opt.show-correct{border-color:var(--green)!important;background:rgba(0,255,136,.04)!important;}
+.oletter{font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;color:var(--muted);min-width:18px;margin-top:.15rem;}
+.opt.selected .oletter{color:var(--cyan);}
+.opt.correct .oletter,.opt.show-correct .oletter{color:var(--green);}
+.opt.wrong .oletter{color:var(--orange);}
+.otext{font-size:.87rem;line-height:1.5;}
+.expl{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.17);border-left:3px solid var(--green);border-radius:.5rem;padding:.9rem 1.05rem;margin-top:.9rem;font-size:.82rem;color:#9ecfb0;line-height:1.65;display:none;}
+.qfooter{display:flex;justify-content:space-between;align-items:center;margin-top:1.3rem;flex-wrap:wrap;gap:.8rem;}
+.livescore{font-family:'Space Mono',monospace;font-size:.73rem;color:var(--muted);}
+.livescore span{color:var(--green);font-weight:700;}
+.nextbtn{font-family:'Space Mono',monospace;font-size:.74rem;padding:.58rem 1.4rem;border:1px solid var(--cyan);color:var(--cyan);background:rgba(0,238,255,.07);border-radius:.4rem;cursor:pointer;letter-spacing:.06em;transition:all .2s;}
+.nextbtn:hover{background:rgba(0,238,255,.17);}
+.nextbtn:disabled{opacity:.3;cursor:not-allowed;}
+#resultsScreen{display:none;}
+.rhero{text-align:center;padding:1.5rem 0 2rem;}
+.scirc{width:148px;height:148px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.4rem;position:relative;}
+.scirc svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.sinner{position:relative;z-index:1;text-align:center;}
+.snum{font-family:'Space Mono',monospace;font-size:1.9rem;font-weight:700;color:var(--cyan);}
+.slbl{font-size:.63rem;color:var(--muted);letter-spacing:.1em;font-family:'Space Mono',monospace;}
+.rstats{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin:1.4rem 0;}
+.rs{background:var(--card);border:1px solid var(--border);border-radius:.55rem;padding:.85rem 1.2rem;text-align:center;min-width:95px;}
+.rs .rv{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;}
+.rs .rl{font-size:.63rem;color:var(--muted);margin-top:.2rem;letter-spacing:.06em;}
+.rlist{margin-top:1.8rem;display:flex;flex-direction:column;gap:.85rem;}
+.ri{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:.7rem;padding:1rem 1.3rem;}
+.ri.pass{border-left-color:var(--green);}
+.ri.fail{border-left-color:var(--orange);}
+.ritop{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.4rem;}
+.riq{font-size:.85rem;font-weight:600;line-height:1.5;}
+.ribadge{font-family:'Space Mono',monospace;font-size:.6rem;padding:.25rem .6rem;border-radius:.3rem;white-space:nowrap;}
+.ribadge.pass{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.22);}
+.ribadge.fail{background:rgba(255,107,53,.1);color:var(--orange);border:1px solid rgba(255,107,53,.22);}
+.rians{font-size:.76rem;color:var(--muted);margin-bottom:.35rem;}
+.rians .w{color:var(--orange);}
+.rians .c{color:var(--green);}
+.riexp{font-size:.76rem;color:#7a9a8a;line-height:1.6;background:rgba(0,0,0,.2);border-radius:.3rem;padding:.6rem .8rem;margin-top:.35rem;}
+.actbtns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.8rem;}
+.actbtns a,.actbtns button{font-family:'Space Mono',monospace;font-size:.72rem;padding:.62rem 1.4rem;border-radius:.4rem;text-decoration:none;cursor:pointer;letter-spacing:.06em;transition:all .2s;border:1px solid;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">⬡ TECHNEON</a>
+  <div class="nav-links">
+    <a href="/">← Math</a>
+    <a href="/leaderboard">Leaderboard</a>
+    <a href="/analytics">Analytics</a>
+  </div>
+</nav>
+<div class="page">
+
+<div id="nameScreen">
+  <span class="sbadge">⬡ ML MATH QUIZ</span>
+  <h1>Test Your <span>Math</span> Knowledge</h1>
+  <p>Questions cover Linear Algebra, Calculus, Probability & ML Algorithms.<br>Choose your difficulty — faster times rank higher on the leaderboard!</p>
+  <input class="name-input" type="text" id="nameInput" placeholder="Enter your name..." maxlength="30">
+  <p class="dlabel">Choose Your Difficulty</p>
+  <div class="dcards">
+    <div class="dcard sel-easy" id="d-easy" onclick="selDiff('easy')">
+      <div class="dicon">🟢</div>
+      <div class="dname" style="color:var(--green);">Easy</div>
+      <div class="ddesc">Core concepts only.<br>Great for beginners.</div>
+      <div class="dqs" style="color:var(--green);">8 Questions</div>
+    </div>
+    <div class="dcard" id="d-medium" onclick="selDiff('medium')">
+      <div class="dicon">🔵</div>
+      <div class="dname" style="color:var(--cyan);">Medium</div>
+      <div class="ddesc">Easy + intermediate.<br>Recommended.</div>
+      <div class="dqs" style="color:var(--cyan);">15 Questions</div>
+    </div>
+    <div class="dcard" id="d-hard" onclick="selDiff('hard')">
+      <div class="dicon">🔴</div>
+      <div class="dname" style="color:var(--orange);">Hard</div>
+      <div class="ddesc">All questions including<br>advanced math.</div>
+      <div class="dqs" style="color:var(--orange);">20 Questions</div>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">Start Quiz →</button>
+  <p style="margin-top:1rem;font-size:.76rem;color:var(--muted);font-family:'Space Mono',monospace;">⏱ Your completion time is recorded for ranking</p>
+</div>
+
+<div id="quizScreen" style="display:none;">
+  <div class="quiz-hdr">
+    <div class="pwrap">
+      <div class="ptop"><span id="qlabel">Q 1 of 15</span><span id="toplbl" style="color:var(--purple);"></span></div>
+      <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+    </div>
+    <div class="timer" id="timerEl">00:00</div>
+  </div>
+  <div class="qcard">
+    <div class="qmeta"><span class="ttag" id="qtopic"></span><span class="dtag" id="qdiff"></span></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="optsEl"></div>
+    <div class="expl" id="explEl"></div>
+    <div class="qfooter">
+      <div class="livescore">Score: <span id="lscore">0</span> correct</div>
+      <button class="nextbtn" id="nextBtn" disabled onclick="nextQ()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<div id="resultsScreen">
+  <div class="rhero">
+    <span class="sbadge">⬡ QUIZ COMPLETE</span>
+    <div class="scirc">
+      <svg viewBox="0 0 148 148" width="148" height="148">
+        <circle cx="74" cy="74" r="64" fill="none" stroke="#162040" stroke-width="10"/>
+        <circle cx="74" cy="74" r="64" fill="none" stroke="#00eeff" stroke-width="10"
+          stroke-dasharray="402" id="sarc" stroke-dashoffset="402" stroke-linecap="round"
+          style="transition:stroke-dashoffset 1.3s ease;"/>
+      </svg>
+      <div class="sinner"><div class="snum" id="snum">0%</div><div class="slbl">SCORE</div></div>
+    </div>
+    <h2 id="smsg" style="font-size:1.55rem;margin-bottom:.4rem;"></h2>
+    <p id="ssub" style="color:var(--muted);font-size:.87rem;"></p>
+    <div class="rstats">
+      <div class="rs"><div class="rv" id="rc" style="color:var(--green);"></div><div class="rl">CORRECT</div></div>
+      <div class="rs"><div class="rv" id="rw" style="color:var(--orange);"></div><div class="rl">WRONG</div></div>
+      <div class="rs"><div class="rv" id="rt" style="color:var(--cyan);"></div><div class="rl">TIME</div></div>
+      <div class="rs"><div class="rv" id="rr" style="color:var(--purple);"></div><div class="rl">RANK</div></div>
+    </div>
+  </div>
+  <div class="rlist" id="rlist"></div>
+  <div class="actbtns">
+    <a href="/leaderboard" style="color:var(--green);border-color:var(--green);background:rgba(0,255,136,.07);">🏆 Leaderboard</a>
+    <button onclick="location.reload()" style="color:var(--cyan);border-color:var(--cyan);background:rgba(0,238,255,.07);">↺ Try Again</button>
+    <a href="/" style="color:var(--muted);border-color:var(--border);">← Math Explainer</a>
+  </div>
+</div>
+</div>
+<script>
+let qs=[],ans={},cur=0,sel=-1,tInt=null,secs=0,uname='',diff='easy',ls=0;
+function selDiff(d){diff=d;['easy','medium','hard'].forEach(x=>{document.getElementById('d-'+x).className='dcard';});document.getElementById('d-'+d).className='dcard sel-'+d;}
+async function startQuiz(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n){document.getElementById('nameInput').style.borderColor='var(--orange)';return;}
+  uname=n;
+  const r=await fetch('/api/questions?difficulty='+diff);
+  qs=await r.json();
+  document.getElementById('nameScreen').style.display='none';
+  document.getElementById('quizScreen').style.display='block';
+  tInt=setInterval(()=>{secs++;const m=String(Math.floor(secs/60)).padStart(2,'0'),s=String(secs%60).padStart(2,'0');const t=document.getElementById('timerEl');t.textContent=m+':'+s;t.className='timer'+(secs>300?' warn':'');},1000);
+  showQ(0);
+}
+function showQ(i){
+  const q=qs[i];sel=-1;
+  document.getElementById('qlabel').textContent='Q '+(i+1)+' of '+qs.length;
+  document.getElementById('toplbl').textContent=q.topic;
+  document.getElementById('qtopic').textContent=q.topic.toUpperCase();
+  document.getElementById('qdiff').textContent=q.difficulty;
+  document.getElementById('qdiff').className='dtag '+q.difficulty;
+  document.getElementById('qtext').textContent=q.question;
+  document.getElementById('pfill').style.width=(i/qs.length*100)+'%';
+  document.getElementById('explEl').style.display='none';
+  document.getElementById('nextBtn').disabled=true;
+  document.getElementById('nextBtn').textContent=i===qs.length-1?'Submit Quiz →':'Next →';
+  const L=['A','B','C','D'],el=document.getElementById('optsEl');el.innerHTML='';
+  q.options.forEach((o,j)=>{const d=document.createElement('div');d.className='opt';d.innerHTML=`<span class="oletter">${L[j]}</span><span class="otext">${o}</span>`;d.onclick=()=>{if(document.getElementById('explEl').style.display!=='none')return;sel=j;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');document.getElementById('nextBtn').disabled=false;};el.appendChild(d);});
+}
+function nextQ(){if(sel===-1)return;ans[qs[cur].id]=sel;if(cur<qs.length-1){cur++;showQ(cur);}else submit();}
+async function submit(){
+  clearInterval(tInt);
+  document.getElementById('quizScreen').style.display='none';
+  document.getElementById('resultsScreen').style.display='block';
+  const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:uname,answers:ans,time_sec:secs})});
+  const d=await r.json();
+  const pct=d.percent;
+  setTimeout(()=>{document.getElementById('sarc').style.strokeDashoffset=402-(402*(pct/100));},300);
+  document.getElementById('snum').textContent=pct+'%';
+  const msgs=[[90,'🧠 ML Mathematician!','You understand the deep math behind AI. Outstanding!'],[70,'🚀 Strong Foundation!','Great grasp of ML mathematics. Keep pushing deeper.'],[50,'📐 Good Progress!','Solid on the basics — check the visual explainer for more.'],[0,'📚 Keep Learning!','ML math is deep — explore the demos and try again!']];
+  const msg=msgs.find(m=>pct>=m[0]);
+  document.getElementById('smsg').textContent=msg[1];
+  document.getElementById('ssub').textContent=msg[2];
+  document.getElementById('rc').textContent=d.score+'/'+d.total;
+  document.getElementById('rw').textContent=(d.total-d.score)+'/'+d.total;
+  const m2=Math.floor(secs/60),s2=secs%60;
+  document.getElementById('rt').textContent=String(m2).padStart(2,'0')+':'+String(s2).padStart(2,'0');
+  document.getElementById('rr').textContent='#'+d.rank;
+  const rl=document.getElementById('rlist');
+  rl.innerHTML='<div style="font-family:Space Mono,monospace;font-size:.67rem;color:var(--muted);letter-spacing:.14em;margin-bottom:.8rem;">QUESTION BREAKDOWN</div>';
+  d.results.forEach((r2,i)=>{const div=document.createElement('div');div.className='ri '+(r2.correct?'pass':'fail');div.innerHTML=`<div class="ritop"><div class="riq"><span style="color:var(--muted);font-size:.7rem;font-family:Space Mono,monospace;">Q${i+1} · ${r2.topic}</span><br>${r2.question}</div><span class="ribadge ${r2.correct?'pass':'fail'}">${r2.correct?'✓ CORRECT':'✗ WRONG'}</span></div>${!r2.correct?`<div class="rians">Yours: <span class="w">${r2.your_answer}</span> | Correct: <span class="c">${r2.correct_ans}</span></div>`:''}<div class="riexp">💡 ${r2.explanation}</div>`;rl.appendChild(div);});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

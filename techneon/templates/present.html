@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentation Guide — Techneon</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060f;--card:#0c1120;--border:#162040;--cyan:#00eeff;--green:#00ff88;--orange:#ff6b35;--purple:#9d4edd;--text:#dde6f0;--muted:#506080;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,238,255,.025)1px,transparent 1px),linear-gradient(90deg,rgba(0,238,255,.025)1px,transparent 1px);background-size:55px 55px;pointer-events:none;z-index:0;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.5rem;background:rgba(4,6,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--cyan);letter-spacing:.12em;text-decoration:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;font-family:'Space Mono',monospace;transition:color .2s;margin-left:1.5rem;}
+.nav-links a:hover{color:var(--cyan);}
+.page{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:6.5rem 2rem 4rem;}
+.hdr{text-align:center;margin-bottom:3.5rem;}
+.badge{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:var(--orange);margin-bottom:1rem;display:block;}
+h1{font-size:clamp(1.9rem,4vw,2.9rem);font-weight:800;margin-bottom:.7rem;}
+h1 span{color:var(--orange);}
+.sub{color:var(--muted);font-size:.93rem;line-height:1.7;}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:2.5rem;}
+.timeline::before{content:'';position:absolute;left:.7rem;top:.5rem;bottom:.5rem;width:2px;background:linear-gradient(to bottom,var(--cyan),var(--green),var(--orange),var(--purple),var(--cyan));}
+.step{position:relative;margin-bottom:2.2rem;}
+.step-num{position:absolute;left:-2.5rem;top:.1rem;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;border:2px solid;}
+.step-card{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.6rem;}
+.step-card:hover{border-color:rgba(0,238,255,.25);}
+.step-time{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;}
+.step-title{font-size:1.05rem;font-weight:700;margin-bottom:.7rem;}
+.step-body{font-size:.87rem;color:var(--muted);line-height:1.7;}
+.step-body strong{color:var(--text);}
+.say-box{background:rgba(0,238,255,.05);border:1px solid rgba(0,238,255,.2);border-left:3px solid var(--cyan);border-radius:.45rem;padding:.85rem 1rem;margin:.9rem 0;font-size:.84rem;color:#a8d8e8;line-height:1.65;font-style:italic;}
+.say-box::before{content:'"';color:var(--cyan);font-size:1.2rem;font-style:normal;margin-right:.3rem;}
+.say-box::after{content:'"';color:var(--cyan);font-size:1.2rem;font-style:normal;margin-left:.3rem;}
+.tip-box{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.18);border-left:3px solid var(--green);border-radius:.45rem;padding:.8rem 1rem;margin:.8rem 0;font-size:.82rem;color:#9ecfb0;line-height:1.6;}
+.tip-box b{color:var(--green);font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.1em;}
+.warn-box{background:rgba(255,107,53,.05);border:1px solid rgba(255,107,53,.2);border-left:3px solid var(--orange);border-radius:.45rem;padding:.8rem 1rem;margin:.8rem 0;font-size:.82rem;color:#f0b090;line-height:1.6;}
+.warn-box b{color:var(--orange);font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.1em;}
+
+/* QUICK REF */
+.qref{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.8rem;margin-top:2rem;}
+.qref h2{font-size:1rem;font-family:'Space Mono',monospace;letter-spacing:.08em;color:var(--purple);margin-bottom:1.2rem;text-transform:uppercase;}
+.qlist{display:flex;flex-direction:column;gap:.7rem;}
+.qi{display:flex;align-items:flex-start;gap:.9rem;font-size:.85rem;}
+.qi-q{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);min-width:200px;padding-top:.15rem;}
+.qi-a{color:var(--text);line-height:1.55;}
+
+/* URLS */
+.urls{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;}
+@media(max-width:600px){.urls{grid-template-columns:1fr;}}
+.url-card{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.2rem;text-align:center;}
+.url-card .url-icon{font-size:1.5rem;margin-bottom:.5rem;}
+.url-card .url-lbl{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:.35rem;letter-spacing:.08em;text-transform:uppercase;}
+.url-card .url-val{font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">⬡ TECHNEON</a>
+  <div class="nav-links">
+    <a href="/">Math</a>
+    <a href="/quiz">Quiz</a>
+    <a href="/leaderboard">Leaderboard</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="hdr">
+    <span class="badge">⬡ YOUR SECRET WEAPON</span>
+    <h1>Hackathon <span>Presentation</span> Guide</h1>
+    <p class="sub">Follow this script exactly and you will impress every judge. Read it once before you present.</p>
+  </div>
+
+  <div class="timeline">
+
+    <div class="step">
+      <div class="step-num" style="color:var(--cyan);border-color:var(--cyan);background:rgba(0,238,255,.1);">1</div>
+      <div class="step-card">
+        <div class="step-time">⏱ 0:00 – 0:30 &nbsp;·&nbsp; Opening Hook</div>
+        <div class="step-title">Start with a question — not a title slide</div>
+        <div class="step-body">Open your browser to <strong>http://localhost:5000</strong> BEFORE judges arrive. Don't show them a loading screen.</div>
+        <div class="say-box">Ask judges: "Quick question — when a self-driving car recognises a stop sign, what is it actually doing mathematically?" Pause. Let them think. Then say: "It's doing thousands of matrix multiplications per second. That's what this project is about."</div>
+        <div class="tip-box"><b>💡 TIP</b> — Opening with a question makes judges lean in. Starting with "Hello my name is..." makes them lean out.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="color:var(--green);border-color:var(--green);background:rgba(0,255,136,.1);">2</div>
+      <div class="step-card">
+        <div class="step-time">⏱ 0:30 – 2:00 &nbsp;·&nbsp; Live Demo — Math Explainer</div>
+        <div class="step-title">Walk through the interactive visuals</div>
+        <div class="step-body">
+          Scroll through the homepage slowly. Click these 3 demos in this order:<br><br>
+          <strong>1. Matrix × Vector</strong> — change a number in the matrix, point out the output changes. Say: <em>"This is literally what a neural network layer does to your data."</em><br><br>
+          <strong>2. Gradient Descent</strong> — set learning rate to 0.3, hit Run. Show the ball rolling down. Say: <em>"This is how the machine learns. Every single ML model uses this."</em><br><br>
+          <strong>3. Regression demo</strong> — click 6-8 points on the canvas. The line fits itself. Say: <em>"The line is solving a calculus optimisation problem in real time."</em>
+        </div>
+        <div class="warn-box"><b>⚠️ DON'T</b> — Don't read formulas aloud. Just point and say what they mean in plain English. Judges want understanding, not recitation.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="color:var(--orange);border-color:var(--orange);background:rgba(255,107,53,.1);">3</div>
+      <div class="step-card">
+        <div class="step-time">⏱ 2:00 – 3:30 &nbsp;·&nbsp; The Wow Moment — Live Quiz</div>
+        <div class="step-title">Ask a judge to take the quiz RIGHT NOW</div>
+        <div class="step-body">
+          This is your biggest wow moment. Say:
+        </div>
+        <div class="say-box">We also built a live quiz with a real backend database. Would one of you like to try it? Go to localhost:5000/quiz on any device on this network.</div>
+        <div class="step-body">
+          While they take the quiz, open <strong>/leaderboard</strong> on your screen in a second tab. When they finish — their score appears live on the leaderboard. Judges love seeing something real happen.<br><br>
+          Then open <strong>/analytics</strong> and say: <em>"This dashboard shows which topics participants struggle most with — the data comes from our SQLite database in real time."</em>
+        </div>
+        <div class="tip-box"><b>💡 TIP</b> — If no judge wants to take it, take it yourself and narrate: "I'm selecting Hard difficulty... see the question count changes to 20..."</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="color:var(--purple);border-color:var(--purple);background:rgba(157,78,221,.1);">4</div>
+      <div class="step-card">
+        <div class="step-time">⏱ 3:30 – 4:30 &nbsp;·&nbsp; Tech Stack</div>
+        <div class="step-title">Explain what you built — briefly</div>
+        <div class="step-body">Point to your screen and say:</div>
+        <div class="say-box">The frontend is pure HTML, CSS and JavaScript with Chart.js for the interactive graphs and MathJax for the rendered equations. The backend is Python Flask with a SQLite database that stores every quiz attempt. The leaderboard and analytics update in real time by polling the API.</div>
+        <div class="tip-box"><b>💡 TIP</b> — Mentioning specific technologies (Flask, SQLite, Chart.js, MathJax) shows judges you made real technical choices, not just templates.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num" style="color:var(--cyan);border-color:var(--cyan);background:rgba(0,238,255,.1);">5</div>
+      <div class="step-card">
+        <div class="step-time">⏱ 4:30 – 5:00 &nbsp;·&nbsp; Strong Close</div>
+        <div class="step-title">End with impact — not "that's it"</div>
+        <div class="say-box">Most people use ML as a black box. This project opens the box. We believe that understanding the mathematics behind these systems is what separates good engineers from great ones. Thank you.</div>
+        <div class="tip-box"><b>💡 TIP</b> — Never end with "So yeah, that's basically it." End with a strong statement. Judges remember the last 10 seconds more than anything else.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JUDGE Q&A -->
+  <div class="qref">
+    <h2>⚡ Likely Judge Questions — Your Answers</h2>
+    <div class="qlist">
+      <div class="qi">
+        <div class="qi-q">Why this topic?</div>
+        <div class="qi-a">Everyone talks about ML but almost nobody understands the math driving it. We wanted to make that math visual, interactive and accessible.</div>
+      </div>
+      <div class="qi">
+        <div class="qi-q">What's the hardest part you built?</div>
+        <div class="qi-a">The gradient descent animation — we had to compute the loss function, gradient, and step update in real time on the canvas while keeping it visually smooth.</div>
+      </div>
+      <div class="qi">
+        <div class="qi-q">What does the backend actually do?</div>
+        <div class="qi-a">Flask serves all the pages, exposes a REST API for the quiz questions and answer submission, and stores scores in SQLite. The leaderboard and analytics pull live from the database.</div>
+      </div>
+      <div class="qi">
+        <div class="qi-q">What would you add with more time?</div>
+        <div class="qi-a">A live neural network you can train in the browser using TensorFlow.js — draw a digit, watch the math classify it in real time. Also user authentication so people can track their progress over time.</div>
+      </div>
+      <div class="qi">
+        <div class="qi-q">Is this deployed anywhere?</div>
+        <div class="qi-a">Currently running locally — with more time we'd deploy it on Render or Railway so anyone can access it without running Python.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- URLS -->
+  <div class="urls">
+    <div class="url-card">
+      <div class="url-icon">🏠</div>
+      <div class="url-lbl">Main Page</div>
+      <div class="url-val" style="color:var(--cyan);">localhost:5000</div>
+    </div>
+    <div class="url-card">
+      <div class="url-icon">🧠</div>
+      <div class="url-lbl">Quiz</div>
+      <div class="url-val" style="color:var(--green);">localhost:5000/quiz</div>
+    </div>
+    <div class="url-card">
+      <div class="url-icon">🏆</div>
+      <div class="url-lbl">Leaderboard</div>
+      <div class="url-val" style="color:var(--orange);">localhost:5000/leaderboard</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
