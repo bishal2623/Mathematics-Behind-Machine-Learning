@@ -219,8 +219,7 @@ def get_analytics():
         SUM(CASE WHEN percent>=90 THEN 1 ELSE 0 END),
         SUM(CASE WHEN percent>=70 AND percent<90 THEN 1 ELSE 0 END),
         SUM(CASE WHEN percent>=50 AND percent<70 THEN 1 ELSE 0 END),
-        SUM(CASE WHEN percent<50 THEN 1 ELSE 0 END) FROM scores""")
-    dist = c.fetchone()
+        SUM(CASE WHEN percent<50 THEN 1 ELSE 0 END) FROM scores""")4
     conn.close()
     topic_stats = {}
     for q in QUESTIONS:
@@ -299,5 +298,7 @@ def get_leaderboard():
     return jsonify(board)
 
 if __name__ == '__main__':
-    print("\n🚀  Techneon ML Math — running at http://localhost:5000\n")
-    app.run(debug=True, port=5000)
+    import os
+    port = int(os.environ.get("PORT", 5000))
+    print("\n🚀  Techneon ML Math — running!\n")
+    app.run(host="0.0.0.0", port=port)
