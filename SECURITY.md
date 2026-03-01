@@ -4,56 +4,45 @@
 
 | Version | Supported |
 |---------|-----------|
-| Latest  | ✅ Yes    |
+| Latest (v2.0) | ✅ Active |
+| Older versions | ❌ No |
 
 ## Reporting a Vulnerability
 
-This is a hackathon/educational project.
+This is an educational hackathon project built for **TECHNEON 2026**.
 
-If you find a security issue, please **do not open a public issue**.
-Instead, email: **bishalsaha2623@gmail.com**
+If you discover a security vulnerability, please **do not open a public GitHub issue**.
 
-I will respond within 48 hours.
+Instead, contact me directly:
+
+- 📧 **Email:** bishal2623@gmail.com
+- 🐙 **GitHub:** [@bishal2623](https://github.com/bishal2623)
+
+I will acknowledge your report within **48 hours** and provide a fix within **7 days** if the vulnerability is valid.
+
+## Security Measures in Place
+
+- ✅ Input sanitization on all user-facing text fields (name capped at 30 chars)
+- ✅ SQL queries use parameterized statements — protected against SQL injection
+- ✅ CORS handled via Flask-CORS
+- ✅ HTTPS enforced automatically by Render on deployment
+- ✅ No passwords or sensitive user data stored — only name and quiz score
 
 ## Known Limitations
 
-- This app uses SQLite which is file-based — not recommended for large scale production
-- No user authentication system currently implemented
-- Runs on HTTP locally — use HTTPS in production (Render handles this automatically)
-```
+- 🔸 SQLite is file-based — suitable for small scale, not for thousands of concurrent users
+- 🔸 No user authentication system — leaderboard names are self-reported
+- 🔸 No rate limiting on API endpoints currently implemented
 
-4. Replace `your-email@gmail.com` with your actual email
-5. Click **"Commit changes"**
+## Scope
+
+| Area | Status |
+|------|--------|
+| SQL Injection | ✅ Protected |
+| XSS (Cross-site scripting) | ⚠️ Basic protection |
+| Authentication bypass | ➖ Not applicable (no auth system) |
+| Data exposure | ✅ No sensitive data stored |
 
 ---
 
-## Step 3 — Add a `.gitignore` file
-
-This stops unnecessary files from being pushed to GitHub. Create a new file called `.gitignore` in your `techneon` folder with this content:
-```
-# Database (resets on each deploy anyway)
-leaderboard.db
-
-# Python cache
-__pycache__/
-*.pyc
-*.pyo
-
-# Environment
-.env
-venv/
-env/
-
-# VS Code
-.vscode/
-
-# OS files
-.DS_Store
-Thumbs.db
-```
-
-Then push it:
-```
-git add .
-git commit -m "add gitignore"
-git push
+*This project is open source under the MIT License.*
