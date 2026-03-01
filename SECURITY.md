@@ -11,7 +11,7 @@
 This is a hackathon/educational project.
 
 If you find a security issue, please **do not open a public issue**.
-Instead, email: **your-email@gmail.com**
+Instead, email: **bishalsaha2623@gmail.com**
 
 I will respond within 48 hours.
 
