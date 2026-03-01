@@ -219,8 +219,8 @@ def get_analytics():
         SUM(CASE WHEN percent>=90 THEN 1 ELSE 0 END),
         SUM(CASE WHEN percent>=70 AND percent<90 THEN 1 ELSE 0 END),
         SUM(CASE WHEN percent>=50 AND percent<70 THEN 1 ELSE 0 END),
-        SUM(CASE WHEN percent<50 THEN 1 ELSE 0 END) FROM scores""")4
-    conn.close()
+        SUM(CASE WHEN percent<50 THEN 1 ELSE 0 END) FROM scores""")
+    dist = c.fetchone()
     topic_stats = {}
     for q in QUESTIONS:
         t = q["topic"]
